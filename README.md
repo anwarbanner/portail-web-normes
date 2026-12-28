@@ -17,7 +17,8 @@ Projet de Fin d'Études (PFE 5IIR 2025-2026). C'est une plateforme web de consul
 ```
 portail web/
 ├── README.md                          ← ce fichier
-├── docker-compose.yml                 ← orchestration : postgres + backend + frontend + pgAdmin
+├── docker-compose.yml                 ← orchestration : postgres + backend + frontend + pgAdmin (build local)
+├── docker-compose.hub.yml             ← même stack à partir des images Docker Hub
 │
 ├── portail-web-backend/               ← API REST Spring Boot
 │   ├── src/main/java/.../backend/     ← code source (voir §3)
@@ -194,6 +195,18 @@ docker compose up -d --build
 Un compte administrateur est créé automatiquement au démarrage (`APP_ADMIN_SEED_ENABLED=true`). Ses identifiants sont définis dans `docker-compose.yml`.
 
 > ⚠️ Les identifiants et le `JWT_SECRET` de `docker-compose.yml` servent uniquement au développement. Changez-les avant tout déploiement.
+
+### Option A bis : images Docker Hub (sans build)
+
+Les images sont publiées sur Docker Hub : `anwarbanner/portail:backend` et `anwarbanner/portail:frontend` (versions figées : `backend-1.0`, `frontend-1.0`).
+
+```bash
+docker compose -f docker-compose.hub.yml up -d                    # dernières images
+PORTAIL_TAG=1.0 docker compose -f docker-compose.hub.yml up -d    # version 1.0
+docker compose -f docker-compose.hub.yml --profile tools up -d    # + pgAdmin
+```
+
+Les ports, mots de passe et `JWT_SECRET` peuvent être surchargés par des variables d'environnement ou un fichier `.env` (voir l'en-tête de `docker-compose.hub.yml`).
 
 ### Option B : développement local
 
