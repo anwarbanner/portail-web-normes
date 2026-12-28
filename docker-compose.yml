@@ -1,0 +1,76 @@
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: portail-postgres
+    environment:
+      POSTGRES_DB: portail_web_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portail_web_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend Spring Boot ─────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./portail-web-backend
+      dockerfile: Dockerfile
+    container_name: portail-backend
+    environment:
+      # Base de données → pointe vers le service "postgres" (réseau Docker interne)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portail_web_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # JWT
+      JWT_SECRET: change-this-secret-key-minimum-32-chars-in-production
+      # Stockage PDF
+      APP_STORAGE_NORME_PDF_DIR: storage/normes
+      # Admin auto-créé
+      APP_ADMIN_SEED_ENABLED: "true"
+      APP_ADMIN_USERNAME: admin
+      APP_ADMIN_PASSWORD: admin123
+      # CORS : autoriser le frontend Nginx (port 80)
+      APP_CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:80
+    ports:
+      - "8081:8080"
+    volumes:
+      - pdf_storage:/app/storage/normes
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── pgAdmin ────────────────────────────────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: portail-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@portail.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+  # ── Frontend Vite + Nginx ───────────────────────────────────────────────────
+  frontend:
+    build:
+      context: "./Web Portal Design for Standards"
+      dockerfile: Dockerfile
+    container_name: portail-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+# ── Volumes persistants ─────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+  pdf_storage:

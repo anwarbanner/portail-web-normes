@@ -1,0 +1,4 @@
+Label,# Samples,Average,Min,Max,Std. Dev.,Error %,Throughput,Received KB/sec,Sent KB/sec,Avg. Bytes
+01 - LoginHTTP Request,3000,703,62,2636,478.08,0.000%,18.75387,16.04,4.19,876.0
+02 - GET Normes HTTP Request,3000,220,3,2143,281.08,0.000%,18.78099,86.39,5.87,4710.0
+TOTAL,6000,462,3,2636,460.44,0.000%,37.50609,102.30,10.05,2793.0

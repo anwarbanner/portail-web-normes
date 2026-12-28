@@ -1,0 +1,27 @@
+# Dépendances et builds
+node_modules/
+dist/
+target/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Agents / outils locaux
+.claude/
+graphify-out/
+CLAUDE.md
+
+# Rapport PFE (non versionné)
+rapport et presentation/
+rapport et presentation.zip
+Rapport_PFE_*
+
+# Secrets et fichiers locaux
+.env
+.env.local
+*.local.json
+storage/
+*.log
